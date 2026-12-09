@@ -1,0 +1,1726 @@
+```html
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio d'Histoires Audio — Contes & Aventures sur Mesure</title>
+    
+    <!-- Google Fonts: Inter pour l'interface & Lora pour la lecture façon livre de contes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuration Tailwind & Thème Personnalisé -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        midnight: {
+                            950: '#090c16',
+                            900: '#0f1322',
+                            850: '#14192d',
+                            800: '#181e34',
+                            700: '#232b49',
+                            600: '#313c63',
+                        },
+                        amber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-4px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Barres de défilement élégantes */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1322;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #232b49;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+
+        /* Sliders audio personnalisés */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #232b49;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #f59e0b;
+            margin-top: -5px;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Animation égaliseur vocal */
+        .eq-bar {
+            animation: eqBounce 0.9s ease-in-out infinite alternate;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+
+        @keyframes eqBounce {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+
+        /* Effet parchemin nocturne subtil */
+        .storybook-glow {
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(251, 191, 36, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-midnight-900 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Toast Notification Container (Remplace alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- En-tête Principal -->
+    <header class="bg-midnight-950/90 backdrop-blur-md border-b border-midnight-700/70 sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Logo & Titre -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-midnight-950 shadow-lg shadow-amber-500/20 shrink-0">
+                    <!-- Icône Livre Étoilé SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-amber-400 flex items-center gap-2">
+                        Studio d'Histoires Audio
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            Contes IA & Voix
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Créez et écoutez des aventures immersives sur mesure pour vos enfants</p>
+                </div>
+            </div>
+
+            <!-- Actions Globales -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-toggle-soundboard" type="button" class="px-3 py-2 rounded-xl bg-midnight-800 hover:bg-midnight-700 text-slate-200 border border-midnight-600/60 text-xs sm:text-sm font-medium flex items-center gap-2 transition">
+                    <span>🎵</span>
+                    <span class="hidden md:inline">Tester les sons</span>
+                </button>
+                <button id="btn-open-history" type="button" class="px-3 py-2 rounded-xl bg-midnight-800 hover:bg-midnight-700 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-medium flex items-center gap-2 transition relative">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                    </svg>
+                    <span>Bibliothèque</span>
+                    <span id="history-badge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-midnight-950 text-[11px] font-bold">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barre Soundboard Dépliable (Test Ambiance & Bruitages) -->
+        <div id="soundboard-drawer" class="hidden bg-midnight-850 border-t border-midnight-700/80 px-4 sm:px-6 py-3">
+            <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-400 mr-1">Bruitages :</span>
+                    <button type="button" onclick="audioEngine.playSFX('magic')" class="px-2.5 py-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-xs transition">✨ Magie</button>
+                    <button type="button" onclick="audioEngine.playSFX('gallop')" class="px-2.5 py-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-xs transition">🐎 Galop</button>
+                    <button type="button" onclick="audioEngine.playSFX('space')" class="px-2.5 py-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-xs transition">🚀 Espace</button>
+                    <button type="button" onclick="audioEngine.playSFX('fanfare')" class="px-2.5 py-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-xs transition">🎺 Fanfare</button>
+                    <button type="button" onclick="audioEngine.playSFX('forest')" class="px-2.5 py-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-xs transition">🦉 Forêt</button>
+                    <button type="button" onclick="audioEngine.playSFX('splash')" class="px-2.5 py-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-xs transition">🌊 Vagues</button>
+                    <button type="button" onclick="audioEngine.playSFX('footsteps')" class="px-2.5 py-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-xs transition">👣 Pas mystérieux</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Aperçu musique :</span>
+                    <button id="btn-preview-ambient" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-medium transition">
+                        ▶ Écouter l'ambiance choisie
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal : Split Layout Responsive -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- PANNEAU DE CONFIGURATION (Gauche sur Desktop, Haut sur Mobile) -->
+        <section class="lg:col-span-5 xl:col-span-5 bg-midnight-800/95 border border-midnight-700/80 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-6">
+            
+            <!-- 1. Tranche d'âge & Durée cible -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-amber-400 mb-2">
+                        1. Tranche d'âge
+                    </label>
+                    <div id="age-selector" class="grid grid-cols-3 gap-1.5 bg-midnight-950 p-1.5 rounded-xl border border-midnight-700">
+                        <button type="button" data-age="3-5 ans" class="age-btn py-2 px-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">3-5 ans</button>
+                        <button type="button" data-age="6-8 ans" class="age-btn py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-midnight-950 shadow transition">6-8 ans</button>
+                        <button type="button" data-age="9-12 ans" class="age-btn py-2 px-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition">9-12 ans</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-amber-400 mb-2">
+                        Durée de lecture
+                    </label>
+                    <select id="duration-select" class="w-full bg-midnight-950 border border-midnight-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-500 transition">
+                        <option value="Courte (~3 min)">⏱️ Courte (~3 min)</option>
+                        <option value="Classique (~5 min)" selected>📖 Classique (~5 min)</option>
+                        <option value="Longue (~8 min)">🌙 Longue (~8 min)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 2. Univers (Optionnel, sélection multiple ou libre) -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                        2. Univers de l'histoire <span class="text-slate-400 font-normal lowercase">(optionnel, choix multiples)</span>
+                    </label>
+                    <button type="button" id="btn-clear-universes" class="text-xs text-slate-400 hover:text-amber-400 transition">Réinitialiser</button>
+                </div>
+                <div id="universe-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2">
+                    <!-- Généré dynamiquement via JS -->
+                </div>
+            </div>
+
+            <!-- 3. Personnages & Attribution des Voix -->
+            <div class="bg-midnight-900/70 border border-midnight-700/70 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                        3. Personnages & Voix
+                    </label>
+                    <button type="button" id="btn-add-character" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-medium flex items-center gap-1 transition">
+                        <span>+ Ajouter</span>
+                    </button>
+                </div>
+
+                <!-- Voix du Narrateur -->
+                <div class="mb-3 pb-3 border-b border-midnight-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm">🎙️</span>
+                        <div>
+                            <div class="text-sm font-semibold text-slate-100">Narrateur</div>
+                            <div class="text-[11px] text-slate-400">Raconte le fil de l'histoire</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <select id="narrator-voice" class="bg-midnight-950 border border-midnight-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                            <!-- Options injectées via JS -->
+                        </select>
+                        <button type="button" onclick="previewVoiceSample(document.getElementById('narrator-voice').value, 'Narrateur')" title="Tester cette voix" class="p-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-amber-400 text-xs transition">
+                            🔊
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Liste dynamique des personnages -->
+                <div id="characters-list" class="flex flex-col gap-2.5 max-h-64 overflow-y-auto pr-1">
+                    <!-- Cartes personnages injectées via JS -->
+                </div>
+            </div>
+
+            <!-- 4. Instructions & Idées de l'histoire -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label for="story-prompt" class="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                        4. Vos idées & instructions
+                    </label>
+                    <button type="button" id="btn-inspire-me" class="text-xs text-amber-300 hover:text-amber-200 flex items-center gap-1 transition">
+                        <span>✨ Idée surprise</span>
+                    </button>
+                </div>
+                <textarea id="story-prompt" rows="4" placeholder="Ex: Marius et Achille découvrent une vieille boussole lumineuse dans le grenier de Pirco. Pour rentrer avant le dîner, ils doivent résoudre trois énigmes avec l'aide d'un petit dragon maladroit..." class="w-full bg-midnight-950 border border-midnight-700 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition resize-y leading-relaxed"></textarea>
+            </div>
+
+            <!-- 5. Ambiance Sonore & Bruitages -->
+            <div class="bg-midnight-900/70 border border-midnight-700/70 rounded-xl p-4 flex flex-col gap-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">5. Musique & Bruitages</span>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="toggle-sfx" checked class="sr-only peer">
+                        <div class="w-9 h-5 bg-midnight-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500 relative"></div>
+                        <span class="text-xs text-slate-300">Bruitages actifs</span>
+                    </label>
+                </div>
+
+                <div>
+                    <label for="ambient-mood" class="block text-xs text-slate-400 mb-1">Ambiance musicale de fond</label>
+                    <select id="ambient-mood" class="w-full bg-midnight-950 border border-midnight-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+                        <option value="auto" selected>🪄 Auto selon l'univers choisi</option>
+                        <option value="musicbox">🎶 Douce boîte à musique (Berceuse)</option>
+                        <option value="epic">⚔️ Aventure épique & Chevaliers</option>
+                        <option value="cowboy">🤠 Feu de camp & Far West</option>
+                        <option value="space">🌌 Espace, Étoiles & Mystère</option>
+                        <option value="forest">🌿 Nature, Nuit & Forêt enchantée</option>
+                        <option value="none">🔇 Aucune musique de fond</option>
+                    </select>
+                </div>
+
+                <!-- Sliders Volumes -->
+                <div class="grid grid-cols-2 gap-4 pt-1">
+                    <div>
+                        <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                            <span>Volume Voix</span>
+                            <span id="vol-voice-label">100%</span>
+                        </div>
+                        <input type="range" id="vol-voice" min="0" max="100" value="100" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                            <span>Volume Musique/Sons</span>
+                            <span id="vol-ambient-label">35%</span>
+                        </div>
+                        <input type="range" id="vol-ambient" min="0" max="100" value="35" class="w-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bouton Principal de Génération -->
+            <button id="btn-generate-story" type="button" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-midnight-950 font-bold text-base shadow-lg shadow-amber-500/25 flex items-center justify-center gap-3 transition transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+                </svg>
+                <span>Écrire & Préparer l'Histoire</span>
+            </button>
+        </section>
+
+        <!-- PANNEAU LIVRE DE CONTES & LECTEUR AUDIO (Droite sur Desktop, Bas sur Mobile) -->
+        <section class="lg:col-span-7 xl:col-span-7 flex flex-col gap-4">
+            
+            <!-- Lecteur Audio Livre-Disque (Sticky sur mobile/desktop lorsque actif) -->
+            <div id="audio-player-bar" class="bg-midnight-800 border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-xl storybook-glow transition-all">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <!-- Infos Segment Actif -->
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div id="player-avatar" class="w-12 h-12 rounded-2xl bg-midnight-950 border border-amber-500/40 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                            📖
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span id="player-speaker" class="text-sm font-bold text-amber-400 truncate">Prêt à raconter</span>
+                                <span id="player-voice-badge" class="hidden px-2 py-0.5 rounded-md bg-midnight-950 text-[11px] text-slate-400 border border-midnight-700">Charon</span>
+                                <!-- Égaliseur animé -->
+                                <div id="player-eq" class="hidden items-end gap-0.5 h-4 ml-1">
+                                    <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                                    <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                                    <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                                    <span class="eq-bar w-1 bg-amber-400 rounded-full"></span>
+                                </div>
+                            </div>
+                            <p id="player-status" class="text-xs text-slate-400 truncate mt-0.5">
+                                Configurez votre histoire à gauche et cliquez sur « Écrire & Préparer l'Histoire »
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Contrôles de Lecture -->
+                    <div class="flex items-center justify-center sm:justify-end gap-2 shrink-0">
+                        <button id="btn-prev-seg" type="button" disabled title="Réplique précédente" class="p-2.5 rounded-xl bg-midnight-900 hover:bg-midnight-700 disabled:opacity-40 text-slate-200 border border-midnight-700 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                            </svg>
+                        </button>
+
+                        <button id="btn-play-pause" type="button" disabled class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-midnight-700 disabled:text-slate-500 text-midnight-950 font-bold text-sm flex items-center gap-2 shadow-md transition">
+                            <span id="play-icon">▶</span>
+                            <span id="play-label">Écouter</span>
+                        </button>
+
+                        <button id="btn-next-seg" type="button" disabled title="Réplique suivante" class="p-2.5 rounded-xl bg-midnight-900 hover:bg-midnight-700 disabled:opacity-40 text-slate-200 border border-midnight-700 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </button>
+
+                        <button id="btn-stop-all" type="button" disabled title="Arrêter la lecture" class="p-2.5 rounded-xl bg-midnight-900 hover:bg-red-950/60 disabled:opacity-40 text-slate-300 hover:text-red-300 border border-midnight-700 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barre de Progression des Chapitres / Répliques -->
+                <div class="mt-4">
+                    <div class="flex justify-between text-[11px] text-slate-400 mb-1.5">
+                        <span id="progress-text">Réplique 0 / 0</span>
+                        <span id="cache-status" class="text-amber-400/80"></span>
+                    </div>
+                    <div id="progress-bar-container" class="w-full h-2 bg-midnight-950 rounded-full overflow-hidden cursor-pointer border border-midnight-700/60">
+                        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-amber-500 to-amber-300 w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone de Lecture du Livre de Contes -->
+            <div class="bg-midnight-800/90 border border-midnight-700/80 rounded-2xl p-6 sm:p-8 lg:p-10 min-h-[540px] flex flex-col justify-between storybook-glow relative overflow-hidden">
+                
+                <!-- Décoration d'angle subtile -->
+                <div class="absolute top-0 right-0 w-40 h-40 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-40 h-40 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- État Vide / Accueil -->
+                <div id="empty-story-state" class="my-auto text-center max-w-md mx-auto py-12 flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-3xl bg-midnight-900 border border-amber-500/30 flex items-center justify-center text-4xl mb-5 animate-float shadow-lg">
+                        ✨
+                    </div>
+                    <h2 class="font-serif text-2xl font-semibold text-amber-300 mb-2">Il était une fois...</h2>
+                    <p class="text-sm text-slate-400 leading-relaxed mb-6">
+                        Choisissez l'âge de vos petits auditeurs, donnez vie à leurs héros préférés, décrivez le début de l'aventure, et laissez le studio composer et raconter l'histoire avec des voix expressives et une ambiance musicale douce.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs text-slate-400">
+                        <span class="px-3 py-1.5 rounded-full bg-midnight-900 border border-midnight-700">🎭 Voix multi-personnages</span>
+                        <span class="px-3 py-1.5 rounded-full bg-midnight-900 border border-midnight-700">🎶 Musique douce générée</span>
+                        <span class="px-3 py-1.5 rounded-full bg-midnight-900 border border-midnight-700">🔊 Bruitages immersifs</span>
+                    </div>
+                </div>
+
+                <!-- État Chargement Génération Texte -->
+                <div id="loading-story-state" class="hidden my-auto text-center max-w-md mx-auto py-16 flex flex-col items-center">
+                    <div class="relative w-16 h-16 mb-6">
+                        <div class="absolute inset-0 rounded-full border-4 border-midnight-700"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-amber-400 border-t-transparent animate-spin"></div>
+                        <div class="absolute inset-0 flex items-center justify-center text-xl">🪄</div>
+                    </div>
+                    <h3 class="font-serif text-xl font-semibold text-amber-300 mb-2">La plume magique écrit votre histoire...</h3>
+                    <p class="text-sm text-slate-400">Création des dialogues, répartition des voix et préparation des effets sonores.</p>
+                </div>
+
+                <!-- Contenu de l'Histoire Générée -->
+                <div id="story-reader-container" class="hidden flex-col gap-6">
+                    <!-- En-tête du Conte -->
+                    <div class="border-b border-midnight-700/80 pb-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div>
+                            <div id="story-meta-badges" class="flex flex-wrap items-center gap-2 mb-2.5">
+                                <!-- Badges âge / univers -->
+                            </div>
+                            <h2 id="story-title" class="font-serif text-2xl sm:text-3xl font-bold text-amber-300 leading-tight">
+                                Titre de l'histoire
+                            </h2>
+                            <p id="story-subtitle" class="text-xs sm:text-sm text-slate-400 mt-1.5 italic">
+                                Une aventure sur mesure
+                            </p>
+                        </div>
+
+                        <!-- Actions Export / Sauvegarde -->
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="btn-download-txt" type="button" class="px-3 py-2 rounded-xl bg-midnight-900 hover:bg-midnight-700 text-slate-200 border border-midnight-600 text-xs font-medium flex items-center gap-1.5 transition" title="Télécharger le texte de l'histoire">
+                                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                </svg>
+                                <span>Télécharger (.txt)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Paragraphes / Répliques Interactives -->
+                    <div id="story-segments-list" class="flex flex-col gap-4 font-serif text-base sm:text-lg leading-relaxed text-slate-200">
+                        <!-- Segments injectés dynamiquement -->
+                    </div>
+
+                    <!-- Morale / Fin du livre -->
+                    <div id="story-ending-ornament" class="pt-6 border-t border-midnight-700/60 text-center">
+                        <span class="text-amber-400/70 text-sm tracking-widest uppercase font-sans font-semibold">✦ Fin de l'histoire ✦</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Tiroir Bibliothèque / Historique des Histoires -->
+    <div id="history-modal" class="fixed inset-0 z-50 hidden">
+        <div id="history-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-midnight-900 border-l border-midnight-700 p-6 flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-midnight-700">
+                <div>
+                    <h3 class="text-lg font-bold text-amber-400">Bibliothèque d'Histoires</h3>
+                    <p class="text-xs text-slate-400">Vos contes sauvegardés localement</p>
+                </div>
+                <button id="btn-close-history" type="button" class="p-2 rounded-xl bg-midnight-800 hover:bg-midnight-700 text-slate-300">
+                    ✕
+                </button>
+            </div>
+            <div id="history-list" class="flex-1 overflow-y-auto py-4 flex flex-col gap-3">
+                <!-- Liste des histoires sauvegardées -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * CONFIGURATION & DONNÉES DE RÉFÉRENCE
+         * ============================================================================
+         */
+        const apiKey = ""; // Clé injectée automatiquement par l'environnement Canvas
+
+        const UNIVERSES = [
+            { id: 'free', label: 'Libre / Surprise', icon: '🎲', mood: 'musicbox' },
+            { id: 'knights', label: 'Chevaliers & Dragons', icon: '🏰', mood: 'epic' },
+            { id: 'cowboy', label: 'Cow-boys & Far West', icon: '🤠', mood: 'cowboy' },
+            { id: 'futuristic', label: 'Futuriste & Robots', icon: '🤖', mood: 'space' },
+            { id: 'space', label: 'Espace & Galaxies', icon: '🚀', mood: 'space' },
+            { id: 'magic', label: 'Magie & Sortilèges', icon: '🪄', mood: 'musicbox' },
+            { id: 'pirates', label: 'Pirates & Océans', icon: '🏴‍☠️', mood: 'epic' },
+            { id: 'forest', label: 'Forêt Enchantée', icon: '🌲', mood: 'forest' }
+        ];
+
+        const GEMINI_VOICES = [
+            { id: 'Charon', label: 'Charon — Narrateur grave & chaleureux', pitchHint: 'Narrateur posé' },
+            { id: 'Puck', label: 'Puck — Enfant / Aventurier vif', pitchHint: 'Enfant espiègle' },
+            { id: 'Leda', label: 'Leda — Voix douce & juvénile', pitchHint: 'Enfant / Fée' },
+            { id: 'Kore', label: 'Kore — Voix maternelle & posée', pitchHint: 'Adulte bienveillant' },
+            { id: 'Fenrir', label: 'Fenrir — Voix héroïque / Dragon', pitchHint: 'Héros / Créature' },
+            { id: 'Aoede', label: 'Aoede — Voix mélodieuse & enjouée', pitchHint: 'Personnage joyeux' }
+        ];
+
+        const SURPRISE_PROMPTS = [
+            "Marius et Achille trouvent dans le grenier de Pirco une vieille carte dessinée sur une feuille d'érable. Elle mène à la Clairière des Lucioles où un petit dragon a perdu sa flamme.",
+            "À bord de leur vaisseau en carton transformé en vraie fusée, les héros atterrissent sur une planète faite de nuages rebondissants habitée par des robots jardiniers.",
+            "Dans le village de Poussière-d'Or, le shérif a perdu son étoile magique. Nos jeunes cow-boys suivent des traces de sabots lumineuses jusqu'au canyon des échos.",
+            "Une chouette messagère dépose une clé en cristal sur le rebord de la fenêtre. Elle ouvre une porte secrète derrière la bibliothèque menant à un château suspendu dans les nuages."
+        ];
+
+        // État global de l'application
+        const state = {
+            ageRange: '6-8 ans',
+            selectedUniverses: [], // vide = Libre / Surprise
+            narratorVoice: 'Charon',
+            characters: [
+                { id: 'char-1', name: 'Marius', role: 'Enfant / Héros', voice: 'Puck' },
+                { id: 'char-2', name: 'Achille', role: 'Enfant / Explorateur', voice: 'Leda' },
+                { id: 'char-3', name: 'Pirco', role: 'Mentor / Ami', voice: 'Kore' }
+            ],
+            sfxEnabled: true,
+            ambientMood: 'auto',
+            voiceVolume: 1.0,
+            ambientVolume: 0.35,
+            currentStory: null,
+            savedStories: [],
+            // État de lecture audio
+            isPlaying: false,
+            currentSegmentIndex: 0,
+            audioCache: new Map(), // index -> audioUrl (Blob WAV)
+            pendingFetches: new Map(), // index -> Promise<string>
+            activeAudioEl: null
+        };
+
+        /**
+         * ============================================================================
+         * SYSTÈME DE NOTIFICATIONS (Remplace alert())
+         * ============================================================================
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-midnight-800 border-amber-500/50 text-slate-100',
+                success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-100',
+                error: 'bg-red-950/95 border-red-500/60 text-red-100'
+            };
+            const icons = { info: '✨', success: '✅', error: '⚠️' };
+            
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm transition-all duration-300 transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span class="text-base">${icons[type] || '✨'}</span><span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4200);
+        }
+
+        /**
+         * ============================================================================
+         * MOTEUR AUDIO PROCÉDURAL (Web Audio API : Musique d'ambiance & Bruitages)
+         * ============================================================================
+         */
+        class StoryAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.ambientTimer = null;
+                this.isAmbientPlaying = false;
+                this.masterAmbientGain = null;
+                this.stepIndex = 0;
+            }
+
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterAmbientGain = this.ctx.createGain();
+                    this.masterAmbientGain.gain.value = state.ambientVolume * 0.28;
+                    this.masterAmbientGain.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setAmbientVolume(val) {
+                if (this.masterAmbientGain && this.ctx) {
+                    this.masterAmbientGain.gain.setTargetAtTime(val * 0.28, this.ctx.currentTime, 0.08);
+                }
+            }
+
+            resolveMood() {
+                if (state.ambientMood !== 'auto') return state.ambientMood;
+                if (state.selectedUniverses.length === 0) return 'musicbox';
+                const firstUniv = UNIVERSES.find(u => u.id === state.selectedUniverses[0]);
+                return firstUniv ? firstUniv.mood : 'musicbox';
+            }
+
+            startAmbient() {
+                const mood = this.resolveMood();
+                if (mood === 'none') {
+                    this.stopAmbient();
+                    return;
+                }
+                this.ensureContext();
+                if (this.isAmbientPlaying) return;
+                this.isAmbientPlaying = true;
+                this.stepIndex = 0;
+
+                // Gammes douces en fréquences (Hz) selon l'ambiance
+                const scales = {
+                    musicbox: [523.25, 659.25, 783.99, 987.77, 1046.50, 783.99, 659.25, 587.33], // Do majeur céleste
+                    epic:     [293.66, 440.00, 523.25, 587.33, 659.25, 523.25, 440.00, 349.23], // Ré mineur noble
+                    cowboy:   [392.00, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88], // Sol majeur pentatonique
+                    space:    [261.63, 392.00, 493.88, 587.33, 739.99, 587.33, 493.88, 392.00], // Lydien rêveur
+                    forest:   [349.23, 440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 440.00]  // Fa majeur doux
+                };
+
+                const notes = scales[mood] || scales.musicbox;
+                const tempoMs = mood === 'space' ? 1400 : (mood === 'epic' ? 950 : 1100);
+
+                const playNextNote = () => {
+                    if (!this.isAmbientPlaying) return;
+                    const now = this.ctx.currentTime;
+                    const freq = notes[this.stepIndex % notes.length];
+                    this.stepIndex++;
+
+                    const osc = this.ctx.createOscillator();
+                    const noteGain = this.ctx.createGain();
+
+                    osc.type = mood === 'space' ? 'sine' : (mood === 'cowboy' ? 'triangle' : 'sine');
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    // Enveloppe très douce (attaque lente, relâchement long)
+                    noteGain.gain.setValueAtTime(0.0001, now);
+                    noteGain.gain.exponentialRampToValueAtTime(0.18, now + 0.15);
+                    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+
+                    osc.connect(noteGain);
+                    noteGain.connect(this.masterAmbientGain);
+
+                    osc.start(now);
+                    osc.stop(now + 2.3);
+                };
+
+                playNextNote();
+                this.ambientTimer = setInterval(playNextNote, tempoMs);
+            }
+
+            stopAmbient() {
+                this.isAmbientPlaying = false;
+                if (this.ambientTimer) {
+                    clearInterval(this.ambientTimer);
+                    this.ambientTimer = null;
+                }
+            }
+
+            playSFX(type) {
+                if (!type || type === 'none') return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const vol = Math.max(0.12, state.ambientVolume * 0.55);
+
+                switch (type) {
+                    case 'magic': {
+                        // Arpège cristallin scintillant
+                        const freqs = [587.33, 783.99, 987.77, 1174.66, 1567.98];
+                        freqs.forEach((f, idx) => {
+                            const osc = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(f, now + idx * 0.08);
+                            g.gain.setValueAtTime(0.001, now + idx * 0.08);
+                            g.gain.exponentialRampToValueAtTime(vol * 0.4, now + idx * 0.08 + 0.03);
+                            g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.7);
+                            osc.connect(g);
+                            g.connect(this.ctx.destination);
+                            osc.start(now + idx * 0.08);
+                            osc.stop(now + idx * 0.08 + 0.75);
+                        });
+                        break;
+                    }
+                    case 'gallop': {
+                        // Rythme ternaire de sabots (ta-da-dum, ta-da-dum)
+                        const offsets = [0, 0.14, 0.28, 0.52, 0.66, 0.80];
+                        offsets.forEach((t, i) => {
+                            const osc = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(i % 3 === 2 ? 110 : 155, now + t);
+                            osc.frequency.exponentialRampToValueAtTime(55, now + t + 0.09);
+                            g.gain.setValueAtTime(vol * 0.6, now + t);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + t + 0.1);
+                            osc.connect(g);
+                            g.connect(this.ctx.destination);
+                            osc.start(now + t);
+                            osc.stop(now + t + 0.11);
+                        });
+                        break;
+                    }
+                    case 'space': {
+                        // Balayage spatial futuriste doux
+                        const osc = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(220, now);
+                        osc.frequency.exponentialRampToValueAtTime(880, now + 0.45);
+                        osc.frequency.exponentialRampToValueAtTime(330, now + 0.95);
+                        g.gain.setValueAtTime(0.001, now);
+                        g.gain.exponentialRampToValueAtTime(vol * 0.45, now + 0.2);
+                        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
+                        osc.connect(g);
+                        g.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 1.05);
+                        break;
+                    }
+                    case 'fanfare': {
+                        // Triade héroïque de trompette douce
+                        const notes = [
+                            { f: 392.00, t: 0, d: 0.18 },
+                            { f: 523.25, t: 0.18, d: 0.18 },
+                            { f: 659.25, t: 0.36, d: 0.22 },
+                            { f: 783.99, t: 0.60, d: 0.55 }
+                        ];
+                        notes.forEach(n => {
+                            const osc = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(n.f, now + n.t);
+                            g.gain.setValueAtTime(0.001, now + n.t);
+                            g.gain.exponentialRampToValueAtTime(vol * 0.5, now + n.t + 0.03);
+                            g.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+                            osc.connect(g);
+                            g.connect(this.ctx.destination);
+                            osc.start(now + n.t);
+                            osc.stop(now + n.t + n.d + 0.05);
+                        });
+                        break;
+                    }
+                    case 'forest': {
+                        // Petit chant d'oiseau / carillon boisé
+                        const chirps = [1318.5, 1567.98, 1396.91, 1760];
+                        chirps.forEach((f, idx) => {
+                            const osc = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            osc.type = 'sine';
+                            const t = now + idx * 0.16;
+                            osc.frequency.setValueAtTime(f, t);
+                            osc.frequency.exponentialRampToValueAtTime(f * 1.15, t + 0.09);
+                            g.gain.setValueAtTime(0.001, t);
+                            g.gain.exponentialRampToValueAtTime(vol * 0.3, t + 0.02);
+                            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+                            osc.connect(g);
+                            g.connect(this.ctx.destination);
+                            osc.start(t);
+                            osc.stop(t + 0.15);
+                        });
+                        break;
+                    }
+                    case 'splash': {
+                        // Onde aquatique filtrée
+                        const bufferSize = this.ctx.sampleRate * 0.7;
+                        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            data[i] = Math.random() * 2 - 1;
+                        }
+                        const noise = this.ctx.createBufferSource();
+                        noise.buffer = buffer;
+
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(400, now);
+                        filter.frequency.exponentialRampToValueAtTime(1200, now + 0.35);
+                        filter.Q.value = 3;
+
+                        const g = this.ctx.createGain();
+                        g.gain.setValueAtTime(0.001, now);
+                        g.gain.exponentialRampToValueAtTime(vol * 0.5, now + 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+
+                        noise.connect(filter);
+                        filter.connect(g);
+                        g.connect(this.ctx.destination);
+                        noise.start(now);
+                        break;
+                    }
+                    case 'footsteps': {
+                        // Quatre pas feutrés
+                        [0, 0.28, 0.56, 0.84].forEach(t => {
+                            const osc = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(130, now + t);
+                            osc.frequency.exponentialRampToValueAtTime(48, now + t + 0.12);
+                            g.gain.setValueAtTime(vol * 0.55, now + t);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + t + 0.14);
+                            osc.connect(g);
+                            g.connect(this.ctx.destination);
+                            osc.start(now + t);
+                            osc.stop(now + t + 0.15);
+                        });
+                        break;
+                    }
+                }
+            }
+        }
+
+        const audioEngine = new StoryAudioEngine();
+
+        /**
+         * ============================================================================
+         * UTILITAIRES API GEMINI (Backoff exponentiel + Conversion PCM -> WAV)
+         * ============================================================================
+         */
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    if (response.status === 429 || response.status >= 500) {
+                        if (attempt === maxRetries) throw new Error(`Erreur serveur (${response.status})`);
+                    } else {
+                        const errBody = await response.text();
+                        throw new Error(`Erreur API (${response.status}): ${errBody}`);
+                    }
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                }
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2;
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16Array, sampleRate) {
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+            const blockAlign = numChannels * (bitsPerSample / 8);
+            const dataSize = pcm16Array.length * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16Array[i], true);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        /**
+         * ============================================================================
+         * GÉNÉRATION DE L'HISTOIRE VIA GEMINI (JSON Structuré)
+         * ============================================================================
+         */
+        async function generateStoryWithGemini() {
+            const duration = document.getElementById('duration-select').value;
+            const userIdeas = document.getElementById('story-prompt').value.trim();
+
+            const wordTargets = {
+                'Courte (~3 min)': 'environ 450 à 550 mots (10 à 14 segments)',
+                'Classique (~5 min)': 'environ 750 à 900 mots (16 à 22 segments)',
+                'Longue (~8 min)': 'environ 1150 à 1350 mots (24 à 30 segments)'
+            };
+
+            const universeLabels = state.selectedUniverses.length > 0
+                ? state.selectedUniverses.map(id => UNIVERSES.find(u => u.id === id)?.label).filter(Boolean).join(', ')
+                : 'Libre / Univers merveilleux au choix de l\'auteur';
+
+            const validCharacters = state.characters.filter(c => c.name.trim() !== '');
+            const characterRoster = validCharacters.length > 0
+                ? validCharacters.map(c => `- ${c.name.trim()} (${c.role}) -> voix assignée: "${c.voice}"`).join('\n')
+                : '- Aucun personnage imposé (invente 2 héros attachants avec les voix "Puck" et "Leda")';
+
+            const allowedVoices = ['Charon', 'Puck', 'Leda', 'Kore', 'Fenrir', 'Aoede'];
+
+            const systemInstruction = `Tu es un grand conteur français spécialisé dans les histoires audio immersives pour enfants.
+Tu écris des récits chaleureux, captivants, riches en émotions, adaptés à l'âge indiqué, parfaits pour être lus à voix haute avant de dormir ou lors d'un moment calme.
+
+RÈGLES STRICTES DE STRUCTURE :
+1. Découpe l'histoire en segments séquentiels de narration et de dialogues.
+2. Chaque segment doit avoir un seul intervenant ("speaker") : soit "Narrateur", soit le nom exact d'un personnage.
+3. Assigne impérativement la voix correspondante ("voice") parmi : ${allowedVoices.join(', ')}.
+   - Le "Narrateur" utilise la voix "${state.narratorVoice}".
+   - Chaque personnage utilise la voix qui lui a été attribuée dans la liste ci-dessous.
+4. Ajoute des indications de bruitage ("sfx") pertinentes mais sans excès (environ 1 segment sur 3 ou 4) parmi : "none", "magic", "gallop", "space", "fanfare", "forest", "splash", "footsteps".
+5. Les répliques des personnages doivent être naturelles et expressives (n'écris pas "dit Marius" à l'intérieur de la réplique d'un personnage, laisse le Narrateur faire les descriptions si besoin).
+6. Assure-toi que la longueur totale respecte la durée cible demandée (${wordTargets[duration] || wordTargets['Classique (~5 min)']}).`;
+
+            const userPrompt = `Crée une belle histoire en français avec les paramètres suivants :
+- Tranche d'âge des enfants : ${state.ageRange}
+- Univers souhaité : ${universeLabels}
+- Durée cible : ${duration} (${wordTargets[duration]})
+- Personnages et leurs voix :
+${characterRoster}
+- Instructions & idées spécifiques : ${userIdeas || 'Invente une aventure magique pleine de bienveillance, d\'entraide et d\'émerveillement.'}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING", description: "Titre poétique et captivant de l'histoire" },
+                            subtitle: { type: "STRING", description: "Courte phrase d'accroche d'une ligne" },
+                            segments: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        speaker: { type: "STRING" },
+                                        voice: { type: "STRING" },
+                                        text: { type: "STRING" },
+                                        sfx: { type: "STRING" }
+                                    },
+                                    required: ["speaker", "voice", "text", "sfx"]
+                                }
+                            }
+                        },
+                        required: ["title", "subtitle", "segments"]
+                    }
+                }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+            const response = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error("Réponse vide reçue du modèle.");
+
+            const parsed = JSON.parse(rawText);
+            // Sécurisation des voix et SFX
+            parsed.segments = parsed.segments.map(seg => {
+                const matchedChar = validCharacters.find(c => c.name.toLowerCase() === seg.speaker.toLowerCase());
+                let resolvedVoice = seg.voice;
+                if (seg.speaker.toLowerCase() === 'narrateur') {
+                    resolvedVoice = state.narratorVoice;
+                } else if (matchedChar) {
+                    resolvedVoice = matchedChar.voice;
+                } else if (!allowedVoices.includes(resolvedVoice)) {
+                    resolvedVoice = 'Puck';
+                }
+                return {
+                    speaker: seg.speaker,
+                    voice: resolvedVoice,
+                    text: seg.text.trim(),
+                    sfx: seg.sfx || 'none'
+                };
+            });
+
+            return parsed;
+        }
+
+        /**
+         * ============================================================================
+         * SYNTHÈSE VOCALE GEMINI TTS (gemini-2.5-flash-preview-tts)
+         * ============================================================================
+         */
+        async function synthesizeSegmentAudio(text, voiceName, speakerName) {
+            // Ajout d'une légère directive de jeu d'acteur naturelle selon le rôle
+            const isNarrator = speakerName.toLowerCase() === 'narrateur';
+            const styledPrompt = isNarrator
+                ? `Raconte d'une voix chaleureuse, expressive et captivante de conteur : ${text}`
+                : `Joue cette réplique avec naturel et émotion : ${text}`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: styledPrompt }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: voiceName || "Charon" }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const response = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType;
+
+            if (!audioData || !mimeType) {
+                throw new Error("Audio TTS introuvable dans la réponse.");
+            }
+
+            const rateMatch = mimeType.match(/rate=(\d+)/);
+            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+            const pcmBuffer = base64ToArrayBuffer(audioData);
+            const pcm16 = new Int16Array(pcmBuffer);
+            const wavBlob = pcmToWav(pcm16, sampleRate);
+            return URL.createObjectURL(wavBlob);
+        }
+
+        /**
+         * Aperçu rapide d'une voix depuis le panneau de configuration
+         */
+        async function previewVoiceSample(voiceName, label) {
+            try {
+                showToast(`Préparation de l'aperçu vocal (${voiceName})...`, 'info');
+                const sampleText = label === 'Narrateur'
+                    ? "Il était une fois, au cœur d'une forêt étoilée, une aventure extraordinaire qui allait bientôt commencer."
+                    : `Bonjour ! Je suis ${label}, prêt pour notre grande aventure !`;
+                const url = await synthesizeSegmentAudio(sampleText, voiceName, label);
+                const audio = new Audio(url);
+                audio.volume = state.voiceVolume;
+                audio.play();
+            } catch (err) {
+                showToast("Impossible de lire l'aperçu vocal : " + err.message, 'error');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * GESTION DE LA LECTURE AUDIO CONTINUE & PRÉ-CHARGEMENT (Buffer Ahead)
+         * ============================================================================
+         */
+        function getSegmentAudioUrl(index) {
+            if (!state.currentStory || !state.currentStory.segments[index]) return Promise.reject("Segment invalide");
+            if (state.audioCache.has(index)) {
+                return Promise.resolve(state.audioCache.get(index));
+            }
+            if (state.pendingFetches.has(index)) {
+                return state.pendingFetches.get(index);
+            }
+
+            const seg = state.currentStory.segments[index];
+            const promise = synthesizeSegmentAudio(seg.text, seg.voice, seg.speaker)
+                .then(url => {
+                    state.audioCache.set(index, url);
+                    state.pendingFetches.delete(index);
+                    updateCacheStatus();
+                    return url;
+                })
+                .catch(err => {
+                    state.pendingFetches.delete(index);
+                    throw err;
+                });
+
+            state.pendingFetches.set(index, promise);
+            return promise;
+        }
+
+        function prefetchAhead(fromIndex) {
+            if (!state.currentStory) return;
+            // Pré-charge les 2 segments suivants en arrière-plan pour zéro latence
+            [fromIndex + 1, fromIndex + 2].forEach(idx => {
+                if (idx < state.currentStory.segments.length && !state.audioCache.has(idx) && !state.pendingFetches.has(idx)) {
+                    getSegmentAudioUrl(idx).catch(() => {});
+                }
+            });
+        }
+
+        function updateCacheStatus() {
+            if (!state.currentStory) return;
+            const total = state.currentStory.segments.length;
+            const ready = state.audioCache.size;
+            const el = document.getElementById('cache-status');
+            if (ready > 0) {
+                el.textContent = `Voix prêtes : ${ready}/${total}`;
+            } else {
+                el.textContent = '';
+            }
+        }
+
+        async function playSegmentAt(index) {
+            if (!state.currentStory) return;
+            const segments = state.currentStory.segments;
+
+            if (index >= segments.length) {
+                // Fin de l'histoire atteinte
+                stopPlayback(false);
+                showToast("Fin de l'histoire ! Doux rêves...", 'success');
+                return;
+            }
+
+            if (index < 0) index = 0;
+            state.currentSegmentIndex = index;
+            state.isPlaying = true;
+
+            // Stopper l'audio précédent s'il existe
+            if (state.activeAudioEl) {
+                state.activeAudioEl.pause();
+                state.activeAudioEl = null;
+            }
+
+            const seg = segments[index];
+            highlightActiveSegment(index);
+            updatePlayerUI(seg, 'Synthèse vocale en cours...', true);
+
+            // Démarrer la musique d'ambiance si activée
+            audioEngine.startAmbient();
+
+            // Déclencher le bruitage associé au segment si activé
+            if (state.sfxEnabled && seg.sfx && seg.sfx !== 'none') {
+                audioEngine.playSFX(seg.sfx);
+            }
+
+            // Lancer le pré-chargement des répliques suivantes immédiatement
+            prefetchAhead(index);
+
+            try {
+                const audioUrl = await getSegmentAudioUrl(index);
+                // Vérifier que l'utilisateur n'a pas mis en pause ou changé de segment pendant le fetch
+                if (!state.isPlaying || state.currentSegmentIndex !== index) return;
+
+                const audio = new Audio(audioUrl);
+                audio.volume = state.voiceVolume;
+                state.activeAudioEl = audio;
+
+                updatePlayerUI(seg, 'Lecture en cours...', true);
+
+                audio.onended = () => {
+                    if (state.isPlaying && state.currentSegmentIndex === index) {
+                        playSegmentAt(index + 1);
+                    }
+                };
+
+                audio.onerror = () => {
+                    showToast("Erreur lors de la lecture audio de cette réplique.", 'error');
+                    pausePlayback();
+                };
+
+                await audio.play();
+            } catch (err) {
+                if (state.isPlaying && state.currentSegmentIndex === index) {
+                    showToast("Erreur voix IA : " + err.message, 'error');
+                    pausePlayback();
+                }
+            }
+        }
+
+        function pausePlayback() {
+            state.isPlaying = false;
+            if (state.activeAudioEl) {
+                state.activeAudioEl.pause();
+            }
+            audioEngine.stopAmbient();
+            const seg = state.currentStory?.segments[state.currentSegmentIndex];
+            if (seg) {
+                updatePlayerUI(seg, 'En pause', false);
+            }
+        }
+
+        function stopPlayback(resetIndex = true) {
+            state.isPlaying = false;
+            if (state.activeAudioEl) {
+                state.activeAudioEl.pause();
+                state.activeAudioEl = null;
+            }
+            audioEngine.stopAmbient();
+            if (resetIndex) {
+                state.currentSegmentIndex = 0;
+                highlightActiveSegment(-1);
+            }
+            const seg = state.currentStory?.segments[state.currentSegmentIndex];
+            updatePlayerUI(seg || null, 'Prêt à écouter', false);
+        }
+
+        /**
+         * ============================================================================
+         * RENDU INTERFACE & INTERACTIONS
+         * ============================================================================
+         */
+        function renderUniverses() {
+            const grid = document.getElementById('universe-grid');
+            grid.innerHTML = UNIVERSES.map(u => {
+                const isFree = u.id === 'free';
+                const isSelected = isFree
+                    ? state.selectedUniverses.length === 0
+                    : state.selectedUniverses.includes(u.id);
+
+                return `
+                    <button type="button" data-univ="${u.id}" class="univ-card flex items-center gap-2 p-2.5 rounded-xl border text-left text-xs font-medium transition ${
+                        isSelected
+                            ? 'bg-amber-500/20 border-amber-500 text-amber-200 shadow-sm'
+                            : 'bg-midnight-950/80 border-midnight-700/80 text-slate-300 hover:border-midnight-500'
+                    }">
+                        <span class="text-base shrink-0">${u.icon}</span>
+                        <span class="truncate">${u.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.univ-card').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.univ;
+                    if (id === 'free') {
+                        state.selectedUniverses = [];
+                    } else {
+                        const idx = state.selectedUniverses.indexOf(id);
+                        if (idx > -1) {
+                            state.selectedUniverses.splice(idx, 1);
+                        } else {
+                            state.selectedUniverses.push(id);
+                        }
+                    }
+                    renderUniverses();
+                });
+            });
+        }
+
+        function populateVoiceSelects() {
+            const navSelect = document.getElementById('narrator-voice');
+            navSelect.innerHTML = GEMINI_VOICES.map(v =>
+                `<option value="${v.id}" ${v.id === state.narratorVoice ? 'selected' : ''}>${v.label}</option>`
+            ).join('');
+            navSelect.addEventListener('change', (e) => {
+                state.narratorVoice = e.target.value;
+            });
+        }
+
+        function renderCharacters() {
+            const list = document.getElementById('characters-list');
+            list.innerHTML = state.characters.map((char, index) => `
+                <div class="bg-midnight-950/90 border border-midnight-700/80 rounded-xl p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <div class="flex items-center gap-2 flex-1 min-w-0">
+                        <input type="text" data-idx="${index}" data-field="name" value="${char.name}" placeholder="Prénom..." class="char-input w-full sm:w-28 bg-midnight-900 border border-midnight-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-amber-200 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        <select data-idx="${index}" data-field="role" class="char-input bg-midnight-900 border border-midnight-700 rounded-lg px-2 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-amber-500">
+                            <option value="Enfant / Héros" ${char.role === 'Enfant / Héros' ? 'selected' : ''}>🧒 Enfant / Héros</option>
+                            <option value="Enfant / Explorateur" ${char.role === 'Enfant / Explorateur' ? 'selected' : ''}>🧭 Enfant / Explorateur</option>
+                            <option value="Mentor / Ami" ${char.role === 'Mentor / Ami' ? 'selected' : ''}>🧙 Mentor / Adulte</option>
+                            <option value="Créature / Animal" ${char.role === 'Créature / Animal' ? 'selected' : ''}>🐉 Créature / Animal</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-1.5 justify-between sm:justify-end">
+                        <select data-idx="${index}" data-field="voice" class="char-input flex-1 sm:w-36 bg-midnight-900 border border-midnight-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                            ${GEMINI_VOICES.map(v => `<option value="${v.id}" ${v.id === char.voice ? 'selected' : ''}>${v.id} (${v.pitchHint})</option>`).join('')}
+                        </select>
+                        <button type="button" onclick="previewVoiceSample('${char.voice}', '${char.name || 'Héros'}')" title="Écouter cette voix" class="p-1.5 rounded-lg bg-midnight-800 hover:bg-midnight-700 border border-midnight-600 text-amber-400 text-xs transition">
+                            🔊
+                        </button>
+                        <button type="button" data-remove="${index}" title="Supprimer" class="btn-remove-char p-1.5 rounded-lg bg-midnight-800 hover:bg-red-950/70 border border-midnight-700 text-slate-400 hover:text-red-300 text-xs transition">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('.char-input').forEach(el => {
+                el.addEventListener('change', (e) => {
+                    const idx = parseInt(e.target.dataset.idx, 10);
+                    const field = e.target.dataset.field;
+                    state.characters[idx][field] = e.target.value;
+                    if (field === 'voice') renderCharacters(); // Met à jour le bouton preview
+                });
+            });
+
+            list.querySelectorAll('.btn-remove-char').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.remove, 10);
+                    state.characters.splice(idx, 1);
+                    renderCharacters();
+                });
+            });
+        }
+
+        function getSpeakerVisuals(speaker) {
+            const lower = speaker.toLowerCase();
+            if (lower === 'narrateur') {
+                return { icon: '🎙️', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30', textClass: 'text-slate-200' };
+            }
+            const palette = [
+                { icon: '🧒', badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30', textClass: 'text-sky-100' },
+                { icon: '🌟', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', textClass: 'text-emerald-100' },
+                { icon: '🧙', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30', textClass: 'text-purple-100' },
+                { icon: '🐉', badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30', textClass: 'text-rose-100' }
+            ];
+            let hash = 0;
+            for (let i = 0; i < speaker.length; i++) hash += speaker.charCodeAt(i);
+            return palette[hash % palette.length];
+        }
+
+        const SFX_LABELS = {
+            magic: '✨ Magie',
+            gallop: '🐎 Galop',
+            space: '🚀 Espace',
+            fanfare: '🎺 Fanfare',
+            forest: '🦉 Forêt',
+            splash: '🌊 Eau',
+            footsteps: '👣 Pas'
+        };
+
+        function renderStoryReader(story) {
+            state.currentStory = story;
+            state.audioCache.clear();
+            state.pendingFetches.clear();
+            state.currentSegmentIndex = 0;
+
+            document.getElementById('empty-story-state').classList.add('hidden');
+            document.getElementById('loading-story-state').classList.add('hidden');
+            const reader = document.getElementById('story-reader-container');
+            reader.classList.remove('hidden');
+            reader.classList.add('flex');
+
+            document.getElementById('story-title').textContent = story.title;
+            document.getElementById('story-subtitle').textContent = story.subtitle || '';
+
+            const badgesEl = document.getElementById('story-meta-badges');
+            badgesEl.innerHTML = `
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-sans font-medium">${story.ageRange || state.ageRange}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-midnight-900 text-slate-300 border border-midnight-700 text-xs font-sans">${story.segments.length} répliques</span>
+            `;
+
+            const listEl = document.getElementById('story-segments-list');
+            listEl.innerHTML = story.segments.map((seg, idx) => {
+                const vis = getSpeakerVisuals(seg.speaker);
+                const isNarrator = seg.speaker.toLowerCase() === 'narrateur';
+                const sfxTag = (seg.sfx && seg.sfx !== 'none' && SFX_LABELS[seg.sfx])
+                    ? `<span class="px-2 py-0.5 rounded-md bg-midnight-950/90 text-amber-400/90 border border-amber-500/20 text-[11px] font-sans">${SFX_LABELS[seg.sfx]}</span>`
+                    : '';
+
+                return `
+                    <div id="segment-card-${idx}" data-seg-idx="${idx}" class="segment-card group p-4 rounded-2xl border border-transparent hover:border-midnight-600/80 hover:bg-midnight-900/50 transition-all cursor-pointer">
+                        <div class="flex items-center justify-between gap-2 mb-1.5 font-sans">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-xs font-semibold ${vis.badgeClass}">
+                                    <span>${vis.icon}</span>
+                                    <span>${seg.speaker}</span>
+                                </span>
+                                <span class="text-[11px] text-slate-500">Voix : ${seg.voice}</span>
+                                ${sfxTag}
+                            </div>
+                            <span class="opacity-0 group-hover:opacity-100 text-xs text-amber-400 transition">▶ Lire ici</span>
+                        </div>
+                        <p class="${isNarrator ? 'text-slate-200' : `${vis.textClass} italic pl-3 border-l-2 border-amber-500/40`}">
+                            ${seg.text}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+
+            // Permettre de cliquer sur n'importe quel paragraphe pour lancer la lecture à cet endroit
+            listEl.querySelectorAll('.segment-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const idx = parseInt(card.dataset.segIdx, 10);
+                    playSegmentAt(idx);
+                });
+            });
+
+            // Activer les boutons du lecteur
+            ['btn-play-pause', 'btn-prev-seg', 'btn-next-seg', 'btn-stop-all'].forEach(id => {
+                document.getElementById(id).disabled = false;
+            });
+
+            updatePlayerUI(story.segments[0], 'Histoire prête ! Cliquez sur Écouter', false);
+            updateCacheStatus();
+        }
+
+        function highlightActiveSegment(activeIdx) {
+            document.querySelectorAll('.segment-card').forEach((card, idx) => {
+                if (idx === activeIdx) {
+                    card.classList.add('bg-midnight-900', 'border-amber-500/60', 'shadow-lg');
+                    card.classList.remove('border-transparent');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    card.classList.remove('bg-midnight-900', 'border-amber-500/60', 'shadow-lg');
+                    card.classList.add('border-transparent');
+                }
+            });
+        }
+
+        function updatePlayerUI(seg, statusText, isPlaying) {
+            const total = state.currentStory ? state.currentStory.segments.length : 0;
+            const currentNum = total > 0 ? state.currentSegmentIndex + 1 : 0;
+
+            document.getElementById('player-status').textContent = statusText;
+            document.getElementById('progress-text').textContent = `Réplique ${currentNum} / ${total}`;
+            const pct = total > 0 ? ((currentNum) / total) * 100 : 0;
+            document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+            const playIcon = document.getElementById('play-icon');
+            const playLabel = document.getElementById('play-label');
+            const eq = document.getElementById('player-eq');
+
+            if (isPlaying) {
+                playIcon.textContent = '⏸';
+                playLabel.textContent = 'Pause';
+                eq.classList.remove('hidden');
+                eq.classList.add('flex');
+            } else {
+                playIcon.textContent = '▶';
+                playLabel.textContent = 'Écouter';
+                eq.classList.add('hidden');
+                eq.classList.remove('flex');
+            }
+
+            if (seg) {
+                const vis = getSpeakerVisuals(seg.speaker);
+                document.getElementById('player-avatar').textContent = vis.icon;
+                document.getElementById('player-speaker').textContent = seg.speaker;
+                const vBadge = document.getElementById('player-voice-badge');
+                vBadge.textContent = seg.voice;
+                vBadge.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * SAUVEGARDE LOCALE & HISTORIQUE
+         * ============================================================================
+         */
+        function loadSavedStories() {
+            try {
+                const raw = localStorage.getItem('studio_histoires_audio_v1');
+                state.savedStories = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                state.savedStories = [];
+            }
+            updateHistoryBadge();
+        }
+
+        function saveStoryToHistory(story) {
+            const entry = {
+                id: Date.now().toString(),
+                date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                ageRange: state.ageRange,
+                ...story
+            };
+            state.savedStories.unshift(entry);
+            if (state.savedStories.length > 20) state.savedStories.pop();
+            try {
+                localStorage.setItem('studio_histoires_audio_v1', JSON.stringify(state.savedStories));
+            } catch (e) { /* Ignore quota errors */ }
+            updateHistoryBadge();
+        }
+
+        function updateHistoryBadge() {
+            document.getElementById('history-badge').textContent = state.savedStories.length;
+        }
+
+        function renderHistoryList() {
+            const list = document.getElementById('history-list');
+            if (state.savedStories.length === 0) {
+                list.innerHTML = `<div class="text-center text-sm text-slate-500 py-12">Aucune histoire sauvegardée pour le moment.</div>`;
+                return;
+            }
+            list.innerHTML = state.savedStories.map((s, idx) => `
+                <div class="bg-midnight-800 border border-midnight-700 rounded-xl p-3.5 flex flex-col gap-2 hover:border-amber-500/40 transition">
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-serif font-semibold text-amber-300 text-sm leading-snug">${s.title}</h4>
+                        <button type="button" data-del-hist="${idx}" class="text-slate-500 hover:text-red-400 text-xs px-1">✕</button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>${s.ageRange || '6-8 ans'} • ${s.segments.length} répliques</span>
+                        <span>${s.date}</span>
+                    </div>
+                    <button type="button" data-load-hist="${idx}" class="mt-1 w-full py-1.5 rounded-lg bg-midnight-900 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-medium transition">
+                        📖 Ouvrir & Écouter
+                    </button>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('[data-load-hist]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.loadHist, 10);
+                    stopPlayback(true);
+                    renderStoryReader(state.savedStories[idx]);
+                    document.getElementById('history-modal').classList.add('hidden');
+                    showToast("Histoire chargée depuis la bibliothèque !", 'success');
+                });
+            });
+
+            list.querySelectorAll('[data-del-hist]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.dataset.delHist, 10);
+                    state.savedStories.splice(idx, 1);
+                    localStorage.setItem('studio_histoires_audio_v1', JSON.stringify(state.savedStories));
+                    updateHistoryBadge();
+                    renderHistoryList();
+                });
+            });
+        }
+
+        /**
+         * ============================================================================
+         * INITIALISATION DES ÉVÉNEMENTS AU CHARGEMENT
+         * ============================================================================
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderUniverses();
+            populateVoiceSelects();
+            renderCharacters();
+            loadSavedStories();
+
+            // Sélecteur tranche d'âge
+            document.querySelectorAll('.age-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.ageRange = btn.dataset.age;
+                    document.querySelectorAll('.age-btn').forEach(b => {
+                        b.className = 'age-btn py-2 px-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition';
+                    });
+                    btn.className = 'age-btn py-2 px-2 rounded-lg text-xs font-semibold bg-amber-500 text-midnight-950 shadow transition';
+                });
+            });
+
+            // Réinitialiser univers
+            document.getElementById('btn-clear-universes').addEventListener('click', () => {
+                state.selectedUniverses = [];
+                renderUniverses();
+            });
+
+            // Ajouter un personnage
+            document.getElementById('btn-add-character').addEventListener('click', () => {
+                const defaultVoices = ['Puck', 'Leda', 'Aoede', 'Fenrir', 'Kore'];
+                const nextVoice = defaultVoices[state.characters.length % defaultVoices.length];
+                state.characters.push({
+                    id: 'char-' + Date.now(),
+                    name: '',
+                    role: 'Enfant / Héros',
+                    voice: nextVoice
+                });
+                renderCharacters();
+            });
+
+            // Idée surprise
+            document.getElementById('btn-inspire-me').addEventListener('click', () => {
+                const randomIdea = SURPRISE_PROMPTS[Math.floor(Math.random() * SURPRISE_PROMPTS.length)];
+                document.getElementById('story-prompt').value = randomIdea;
+            });
+
+            // Contrôles Ambiance & Volumes
+            document.getElementById('toggle-sfx').addEventListener('change', (e) => {
+                state.sfxEnabled = e.target.checked;
+            });
+
+            document.getElementById('ambient-mood').addEventListener('change', (e) => {
+                state.ambientMood = e.target.value;
+                if (state.isPlaying || audioEngine.isAmbientPlaying) {
+                    audioEngine.stopAmbient();
+                    audioEngine.startAmbient();
+                }
+            });
+
+            document.getElementById('vol-voice').addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                state.voiceVolume = val / 100;
+                document.getElementById('vol-voice-label').textContent = `${val}%`;
+                if (state.activeAudioEl) state.activeAudioEl.volume = state.voiceVolume;
+            });
+
+            document.getElementById('vol-ambient').addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                state.ambientVolume = val / 100;
+                document.getElementById('vol-ambient-label').textContent = `${val}%`;
+                audioEngine.setAmbientVolume(state.ambientVolume);
+            });
+
+            // Soundboard Drawer
+            document.getElementById('btn-toggle-soundboard').addEventListener('click', () => {
+                document.getElementById('soundboard-drawer').classList.toggle('hidden');
+            });
+
+            const btnPreviewAmbient = document.getElementById('btn-preview-ambient');
+            btnPreviewAmbient.addEventListener('click', () => {
+                if (audioEngine.isAmbientPlaying) {
+                    audioEngine.stopAmbient();
+                    btnPreviewAmbient.textContent = "▶ Écouter l'ambiance choisie";
+                } else {
+                    audioEngine.startAmbient();
+                    btnPreviewAmbient.textContent = "⏹ Arrêter l'aperçu musical";
+                }
+            });
+
+            // Bouton Générer l'Histoire
+            const btnGenerate = document.getElementById('btn-generate-story');
+            btnGenerate.addEventListener('click', async () => {
+                stopPlayback(true);
+                btnGenerate.disabled = true;
+                document.getElementById('empty-story-state').classList.add('hidden');
+                document.getElementById('story-reader-container').classList.add('hidden');
+                document.getElementById('loading-story-state').classList.remove('hidden');
+
+                try {
+                    const story = await generateStoryWithGemini();
+                    renderStoryReader(story);
+                    saveStoryToHistory(story);
+                    showToast("Votre histoire est prête ! Pré-chargement de la première voix...", 'success');
+                    // Pré-charge immédiatement la première réplique
+                    getSegmentAudioUrl(0).catch(() => {});
+                } catch (err) {
+                    document.getElementById('loading-story-state').classList.add('hidden');
+                    document.getElementById('empty-story-state').classList.remove('hidden');
+                    showToast("Erreur lors de la création de l'histoire : " + err.message, 'error');
+                } finally {
+                    btnGenerate.disabled = false;
+                }
+            });
+
+            // Contrôles du Lecteur Audio
+            document.getElementById('btn-play-pause').addEventListener('click', () => {
+                if (!state.currentStory) return;
+                if (state.isPlaying) {
+                    pausePlayback();
+                } else {
+                    playSegmentAt(state.currentSegmentIndex);
+                }
+            });
+
+            document.getElementById('btn-prev-seg').addEventListener('click', () => {
+                if (!state.currentStory) return;
+                playSegmentAt(Math.max(0, state.currentSegmentIndex - 1));
+            });
+
+            document.getElementById('btn-next-seg').addEventListener('click', () => {
+                if (!state.currentStory) return;
+                playSegmentAt(Math.min(state.currentStory.segments.length - 1, state.currentSegmentIndex + 1));
+            });
+
+            document.getElementById('btn-stop-all').addEventListener('click', () => {
+                stopPlayback(true);
+            });
+
+            // Barre de progression cliquable
+            document.getElementById('progress-bar-container').addEventListener('click', (e) => {
+                if (!state.currentStory) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                const targetIdx = Math.floor(ratio * state.currentStory.segments.length);
+                playSegmentAt(targetIdx);
+            });
+
+            // Télécharger le texte (.txt)
+            document.getElementById('btn-download-txt').addEventListener('click', () => {
+                if (!state.currentStory) return;
+                const lines = [
+                    state.currentStory.title.toUpperCase(),
+                    state.currentStory.subtitle || '',
+                    `Tranche d'âge : ${state.ageRange}`,
+                    '----------------------------------------\n',
+                    ...state.currentStory.segments.map(s => `[${s.speaker}] : ${s.text}`)
+                ];
+                const blob = new Blob([lines.join('\n\n')], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${state.currentStory.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            // Modale Historique
+            document.getElementById('btn-open-history').addEventListener('click', () => {
+                renderHistoryList();
+                document.getElementById('history-modal').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-history').addEventListener('click', () => {
+                document.getElementById('history-modal').classList.add('hidden');
+            });
+            document.getElementById('history-backdrop').addEventListener('click', () => {
+                document.getElementById('history-modal').classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
+```
